@@ -1,0 +1,424 @@
+<Project>
+  <!--
+    The plugin's version and the local package command. Imported by the Pack project only.
+
+    VERSION. EremiPluginVersionMode in Plugin/Directory.Build.props says where it comes from:
+      manual  "version" in plugin.json next to this file - you raise it by hand before a release.
+      git     the git tags v<major>.<minor>.<patch>:
+                HEAD is on a tag v1.2.3          -> 1.2.3
+                3 commits after v1.2.3           -> 1.2.4-dev.3   (next patch, as a pre-release)
+                3 commits after v1.3.0-beta.1    -> 1.3.0-beta.1.dev.3
+                no tag yet, 12 commits           -> 0.1.0-dev.12
+              Uncommitted changes do not change the version (the build says they are in the package). No git, or no
+              .git folder (a zip download of the repository): plugin.json's version, with one warning - the build never
+              fails for that.
+    The version is written into the PACKAGE's plugin.json (Plugin/Pack/<plugin>/plugin.json), never into the source file,
+    by the Pack project's CreatePluginReleasePackage on every build of the Pack project - locally and in release.yml alike.
+
+    RELEASE. release.yml passes the tag as -p:EremiPluginReleaseVersion=<version without the v>. manual: the package gets
+    that version, with a warning when plugin.json says otherwise. git: the workflow puts the tag on the commit it builds
+    first, so the tags give exactly that version; any other result stops the build.
+
+    LOCAL PACKAGE.
+      dotnet build Plugin/<Prefix>.Plugin.Pack/<Prefix>.Plugin.Pack.csproj -c Release -t:PackagePlugin [-p:PluginPackageDir=<folder>]
+    builds the package and copies it as <plugin>-<version>.zip into the folder: by default your Downloads folder
+    (<home>/Downloads on Windows, macOS and Linux); a relative folder counts from where you run the command. The last
+    line of the output names the file. A normal build never copies anything there.
+  -->
+  <PropertyGroup>
+    <EremiPluginVersionMode Condition="'$(EremiPluginVersionMode)' == ''">manual</EremiPluginVersionMode>
+    <_PluginUserHome>$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))</_PluginUserHome>
+    <_PluginDefaultPackageDir Condition="'$(_PluginUserHome)' != ''">$([System.IO.Path]::Combine('$(_PluginUserHome)', 'Downloads'))</_PluginDefaultPackageDir>
+    <_PluginDefaultPackageDir Condition="'$(_PluginUserHome)' == ''">$(PluginReleaseRoot)</_PluginDefaultPackageDir>
+  </PropertyGroup>
+
+  <Target Name="PackagePlugin" DependsOnTargets="Build">
+    <PropertyGroup>
+      <!-- PluginPackageDir may arrive empty from the command line (the VS Code task): then the default folder. -->
+      <_PluginPackageDir>$(PluginPackageDir.Trim())</_PluginPackageDir>
+      <_PluginPackageDir Condition="'$(_PluginPackageDir)' == ''">$(_PluginDefaultPackageDir)</_PluginPackageDir>
+      <_PluginPackageDir>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildStartupDirectory)', '$(_PluginPackageDir)'))))</_PluginPackageDir>
+      <_PluginPackageFile>$(PluginReleasePackageName)-$(EremiPluginVersion).zip</_PluginPackageFile>
+      <_PluginPackageFile Condition="'$(EremiPluginVersion)' == ''">$(PluginReleasePackageName).zip</_PluginPackageFile>
+      <_PluginPackagePath>$([System.IO.Path]::Combine('$(_PluginPackageDir)', '$(_PluginPackageFile)'))</_PluginPackagePath>
+    </PropertyGroup>
+
+    <MakeDir Directories="$(_PluginPackageDir)" />
+    <Copy SourceFiles="$(PluginReleaseZipPath)" DestinationFiles="$(_PluginPackagePath)" />
+    <!-- "<project> -> <file>": the form every logger shows as the project's result, the new terminal logger included. -->
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(_PluginPackagePath)" />
+  </Target>
+
+  <!--
+    Writes the package's plugin.json: the source manifest with "minHostSurface" and the resolved "version" put first.
+    Plain text handling on purpose (an inline task has no JSON library on every MSBuild); only top-level members are
+    touched, nested objects are copied as they are.
+  -->
+  <UsingTask TaskName="EremiWritePluginManifest"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <Mode ParameterType="System.String" />
+      <ReleaseVersion ParameterType="System.String" />
+      <MinHostSurface ParameterType="System.String" />
+      <RepositoryDirectory ParameterType="System.String" />
+      <Version ParameterType="System.String" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Class" Language="cs"><![CDATA[
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.Build.Framework;
+
+public sealed class EremiWritePluginManifest : Microsoft.Build.Utilities.Task
+{
+    [Required] public string Source { get; set; }
+    [Required] public string Destination { get; set; }
+    public string Mode { get; set; }
+    public string ReleaseVersion { get; set; }
+    public string MinHostSurface { get; set; }
+    public string RepositoryDirectory { get; set; }
+    [Output] public string Version { get; set; }
+
+    public override bool Execute()
+    {
+        // A version Eremi can compare: 2 to 4 numbers, optionally a SemVer pre-release (1.2.4-dev.3).
+        var valid = new Regex(@"^\d+(\.\d+){1,3}(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$");
+        var json = File.ReadAllText(Source).Replace("\r\n", "\n");
+        var members = PluginManifestText.Members(json);
+        if (members == null)
+        {
+            Log.LogError("{0} is not a JSON object.", Source);
+            return false;
+        }
+
+        var manual = PluginManifestText.StringValue(json, members, "version");
+        var release = (ReleaseVersion ?? string.Empty).Trim().TrimStart('v', 'V');
+        var mode = (Mode ?? string.Empty).Trim().ToLowerInvariant();
+        string version;
+        var source = release.Length > 0 ? "the release" : "plugin.json";
+        if (mode == "git")
+        {
+            version = PluginGitVersion.Resolve(this, RepositoryDirectory, release);
+            if (version == null)
+            {
+                version = PluginManifestText.Manual(this, manual, release);
+            }
+            else if (release.Length > 0 && version != release)
+            {
+                Log.LogError("The git tags give version {0}, but the release is {1}: the tag v{1} must be on the commit you build.", version, release);
+                return false;
+            }
+            else
+            {
+                source = "git tags";
+            }
+        }
+        else if (mode == "manual" || mode.Length == 0)
+        {
+            version = PluginManifestText.Manual(this, manual, release);
+        }
+        else
+        {
+            Log.LogError("EremiPluginVersionMode is '{0}': use manual or git (Plugin/Directory.Build.props).", Mode);
+            return false;
+        }
+
+        if (version.Length > 0 && !valid.IsMatch(version))
+        {
+            Log.LogError("'{0}' is not a version Eremi can compare: use numbers like 1.2.3, optionally with a pre-release such as 1.2.3-beta.1.", version);
+            return false;
+        }
+
+        var parts = new List<string>();
+        var surface = (MinHostSurface ?? string.Empty).Trim();
+        if (surface.Length > 0 && surface.All(char.IsDigit))
+        {
+            parts.Add("\"minHostSurface\": " + surface);
+        }
+
+        if (version.Length > 0)
+        {
+            parts.Add("\"version\": \"" + version + "\"");
+        }
+
+        foreach (var member in members)
+        {
+            if (member.Name != "version" && member.Name != "minHostSurface")
+            {
+                parts.Add(json.Substring(member.Start, member.End - member.Start).Trim());
+            }
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllText(Destination, "{\n  " + string.Join(",\n  ", parts) + "\n}\n", new UTF8Encoding(false));
+        Version = version;
+        Log.LogMessage(MessageImportance.High, "Plugin version: {0} (from {1})", version.Length > 0 ? version : "none", source);
+        return true;
+    }
+}
+
+internal sealed class PluginManifestMember
+{
+    public string Name;
+    public int Start;
+    public int ValueStart = -1;
+    public int End;
+}
+
+internal static class PluginManifestText
+{
+    // The top-level members of a JSON object, with their text spans; null when the text is not one object.
+    public static List<PluginManifestMember> Members(string json)
+    {
+        var members = new List<PluginManifestMember>();
+        PluginManifestMember current = null;
+        var depth = 0;
+        var expectKey = false;
+        var sawObject = false;
+        for (var i = 0; i < json.Length; i++)
+        {
+            var c = json[i];
+            if (c == '"')
+            {
+                var start = i;
+                for (i++; i < json.Length && json[i] != '"'; i++)
+                {
+                    if (json[i] == '\\')
+                    {
+                        i++;
+                    }
+                }
+
+                if (depth == 1 && expectKey)
+                {
+                    current = new PluginManifestMember { Name = json.Substring(start + 1, Math.Max(0, i - start - 1)), Start = start };
+                    expectKey = false;
+                }
+
+                continue;
+            }
+
+            switch (c)
+            {
+                case '{':
+                case '[':
+                    depth++;
+                    if (depth == 1)
+                    {
+                        if (c != '{' || sawObject)
+                        {
+                            return null;
+                        }
+
+                        sawObject = true;
+                        expectKey = true;
+                    }
+
+                    break;
+                case '}':
+                case ']':
+                    if (depth == 1 && current != null)
+                    {
+                        current.End = i;
+                        members.Add(current);
+                        current = null;
+                    }
+
+                    depth--;
+                    break;
+                case ',':
+                    if (depth == 1)
+                    {
+                        if (current != null)
+                        {
+                            current.End = i;
+                            members.Add(current);
+                            current = null;
+                        }
+
+                        expectKey = true;
+                    }
+
+                    break;
+                case ':':
+                    if (depth == 1 && current != null && current.ValueStart < 0)
+                    {
+                        current.ValueStart = i + 1;
+                    }
+
+                    break;
+            }
+        }
+
+        return sawObject && depth == 0 ? members : null;
+    }
+
+    // The value of a top-level member as text (quotes removed for a string); null when the member is missing.
+    public static string StringValue(string json, List<PluginManifestMember> members, string name)
+    {
+        foreach (var member in members)
+        {
+            if (member.Name == name && member.ValueStart >= 0)
+            {
+                var value = json.Substring(member.ValueStart, member.End - member.ValueStart).Trim();
+                return value.Length >= 2 && value[0] == '"' && value[value.Length - 1] == '"' ? value.Substring(1, value.Length - 2).Trim() : value;
+            }
+        }
+
+        return null;
+    }
+
+    // Mode manual (and the git fallback): plugin.json's version; a release version wins over it.
+    public static string Manual(Microsoft.Build.Utilities.Task task, string manual, string release)
+    {
+        if (release.Length > 0)
+        {
+            if (!string.IsNullOrEmpty(manual) && manual != release)
+            {
+                task.Log.LogWarning("plugin.json says version {0}, the release is {1}: the package gets {1}. Raise \"version\" in plugin.json to match.", manual, release);
+            }
+
+            return release;
+        }
+
+        if (string.IsNullOrEmpty(manual))
+        {
+            task.Log.LogWarning("plugin.json has no \"version\": the package gets none, and Eremi cannot tell this build from the next. Add \"version\": \"1.0.0\" to plugin.json, or set EremiPluginVersionMode to git (Plugin/Directory.Build.props).");
+            return string.Empty;
+        }
+
+        return manual;
+    }
+}
+
+internal static class PluginGitVersion
+{
+    // Mode git: the version from the tags v<major>.<minor>.<patch>; null (after one warning) when git cannot tell.
+    public static string Resolve(Microsoft.Build.Utilities.Task task, string directory, string release)
+    {
+        string output;
+        string error;
+        var exit = Git(directory, "rev-parse --is-inside-work-tree", out output, out error);
+        if (exit != 0 || output.Trim() != "true")
+        {
+            var why = exit == -1
+                ? "git is not installed (or not on the PATH)"
+                : exit == 0 || error.IndexOf("not a git repository", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? "this folder is not in a git repository (a zip download?)"
+                    : "git cannot read this repository (" + FirstLine(error) + ")";
+            task.Log.LogWarning("EremiPluginVersionMode is git, but {0}: the version comes from plugin.json instead.", why);
+            return null;
+        }
+
+        if (Git(directory, "rev-parse --is-shallow-repository", out output, out error) == 0 && output.Trim() == "true")
+        {
+            task.Log.LogWarning("This is a shallow git clone: tags or commits may be missing, so the version may be too low. Clone with the full history (actions/checkout: fetch-depth: 0).");
+        }
+
+        string version = null;
+        if (release.Length > 0 && Git(directory, "tag --points-at HEAD", out output, out error) == 0
+            && output.Split('\n').Any(line => line.Trim() == "v" + release))
+        {
+            version = release;
+        }
+
+        if (version == null)
+        {
+            if (Git(directory, "describe --tags --long --match v[0-9]*", out output, out error) == 0)
+            {
+                var described = Regex.Match(output.Trim(), @"^(?<tag>.+)-(?<count>\d+)-g[0-9a-f]+$");
+                var tag = Regex.Match(described.Groups["tag"].Value, @"^v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?<pre>-[0-9A-Za-z.-]+)?$");
+                if (!described.Success || !tag.Success)
+                {
+                    task.Log.LogWarning("The newest tag '{0}' is not v<major>.<minor>.<patch> (e.g. v1.2.3): the version comes from plugin.json instead.",
+                        described.Success ? described.Groups["tag"].Value : output.Trim());
+                    return null;
+                }
+
+                var count = described.Groups["count"].Value;
+                var major = tag.Groups["major"].Value;
+                var minor = tag.Groups["minor"].Value;
+                var pre = tag.Groups["pre"].Value;
+                if (count == "0")
+                {
+                    version = major + "." + minor + "." + tag.Groups["patch"].Value + pre;
+                }
+                else if (pre.Length > 0)
+                {
+                    version = major + "." + minor + "." + tag.Groups["patch"].Value + pre + ".dev." + count;
+                }
+                else
+                {
+                    version = major + "." + minor + "." + (long.Parse(tag.Groups["patch"].Value) + 1) + "-dev." + count;
+                }
+            }
+            else
+            {
+                var commits = Git(directory, "rev-list --count HEAD", out output, out error) == 0 ? output.Trim() : "0";
+                version = "0.1.0-dev." + (commits.Length > 0 && commits.All(char.IsDigit) ? commits : "0");
+            }
+        }
+
+        if (Git(directory, "status --porcelain", out output, out error) == 0 && output.Trim().Length > 0)
+        {
+            task.Log.LogMessage(MessageImportance.High, "Uncommitted changes are in this package; its version {0} does not show them.", version);
+        }
+
+        return version;
+    }
+
+    private static string FirstLine(string text)
+    {
+        var line = text.Trim();
+        var end = line.IndexOf('\n');
+        return end >= 0 ? line.Substring(0, end).Trim() : line;
+    }
+
+    // Exit code of git, or -1 when git cannot be started at all.
+    private static int Git(string directory, string arguments, out string output, out string error)
+    {
+        output = string.Empty;
+        error = string.Empty;
+        var start = new ProcessStartInfo("git", arguments)
+        {
+            WorkingDirectory = string.IsNullOrEmpty(directory) ? Directory.GetCurrentDirectory() : directory,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+        start.EnvironmentVariables["GIT_OPTIONAL_LOCKS"] = "0";   // a build never takes git's index lock
+        try
+        {
+            using (var process = Process.Start(start))
+            {
+                var errorText = process.StandardError.ReadToEndAsync();
+                output = process.StandardOutput.ReadToEnd();
+                if (!process.WaitForExit(30000))
+                {
+                    process.Kill();
+                    return -1;
+                }
+
+                error = errorText.Result;
+                return process.ExitCode;
+            }
+        }
+        catch (Exception)
+        {
+            return -1;
+        }
+    }
+}
+]]></Code>
+    </Task>
+  </UsingTask>
+</Project>

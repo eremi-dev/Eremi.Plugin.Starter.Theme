@@ -1,0 +1,48 @@
+<Project>
+  <!--
+    Shared MSBuild properties for both projects of this plugin (GUI/Pack).
+    Scoped to this repository only — plugins share nothing with each other.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Plugin identity — used by the EremiPlugin* infrastructure and the Pack release target. -->
+    <EremiPluginName>plugin-starter-theme</EremiPluginName>
+
+    <!-- The Eremi plugin packages (Eremi.Plugin.API.Pack, Eremi.Plugin.GUI.Pack) from nuget.org, at EXACTLY this version.
+         Exact on purpose: a build is the same today and in a year, and an unlisted pack version is found too (a floating
+         range skips unlisted versions). The version also decides the oldest Eremi your plugin runs in (minHostSurface in
+         the package's plugin.json): raise it on purpose, not before the Eremi on your computer and your users' Eremi
+         are new enough for it. The packages count their own versions, not Eremi's.
+         A test build against other packs: -p:EremiPacksVersion=<version>. -->
+    <EremiPacksVersion Condition="'$(EremiPacksVersion)' == ''">1.0.0</EremiPacksVersion>
+
+    <!-- Plugin version: what Eremi compares to offer an update (higher = newer). Pick one way:
+           manual  you keep "version" in Eremi.StarterTheme.Plugin.Pack/plugin.json (e.g. 1.2.3) and raise it before each release.
+           git     it comes from git tags v<major>.<minor>.<patch> - you tag a release, nothing to edit:
+                     on a tagged commit       v1.2.3 -> 1.2.3
+                     commits after the tag    v1.2.3 + 3 commits -> 1.2.4-dev.3 (next patch, as a pre-release)
+                     no tag yet               0.1.0-dev.<number of commits>
+                   Uncommitted changes do not change the version. Without git (a zip download of the repository) the
+                   build takes plugin.json's version and says so in one warning.
+         Either way the version goes into the package's plugin.json (Plugin/Pack/), never into the source file. More:
+         Eremi.StarterTheme.Plugin.Pack/README.md. -->
+    <EremiPluginVersionMode>manual</EremiPluginVersionMode>
+
+    <!-- This plugin manages its own package versions and must not inherit host-side central package management. -->
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <!-- Code quality: rules and severities in the repository's .editorconfig. The level is pinned, not "latest", so an
+         SDK update never adds warnings on its own. -->
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <!-- Needed so the build can report unused using directives (IDE0005); a plugin does not require a doc comment on
+         every public member, so the missing-comment warning stays off. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

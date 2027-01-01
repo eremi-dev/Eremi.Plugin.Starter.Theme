@@ -1,0 +1,118 @@
+# Checks every pull request to dev/main (also from forks: `pull_request` gives a read-only token and no secrets — never
+# switch this to `pull_request_target`) and every push to dev/main. Everything is restored from nuget.org, including the
+# Eremi plugin packages, so the build needs no feed, no account and no secret. The job names are the required status
+# checks of the branch rules; rename them only together. release.yml runs the same checks before it builds a release.
+# When you rename the template, rename SOLUTION below as well.
+name: ci
+
+on:
+  # On demand only (Actions > Run workflow): automatic runs are switched off to save CI minutes.
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+  SOLUTION: Plugin/Eremi.StarterTheme.Plugin.sln
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0       # all commits and tags: version mode git (Plugin/Directory.Build.props) counts them
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Plugin/Directory.Build.props', 'NuGet.config') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore "$SOLUTION"
+
+      # Release, so the Pack project's packaging step (Plugin/Pack/<plugin>.zip) is checked too.
+      - name: Build
+        run: dotnet build "$SOLUTION" -c Release --no-restore -p:ContinuousIntegrationBuild=true
+
+      # The plugin's test projects (agents/csharp-style.md, Tests). Without one - as in the template - this step does nothing.
+      - name: Test
+        run: dotnet test "$SOLUTION" -c Release --no-build
+
+      - name: Format
+        run: dotnet format "$SOLUTION" --verify-no-changes --no-restore
+
+  # The template's rename tool (tools/rename.cs) on a fresh checkout: rename to a sample plugin, then build and check the
+  # format, so a change to the template never breaks the first thing a developer runs. In a renamed plugin it does nothing.
+  rename:
+    name: rename (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Plugin/Directory.Build.props', 'NuGet.config') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Rename, build, check the format
+        run: |
+          if [ ! -f tools/rename.cs ] || ! ls Plugin/Eremi.Starter*.Plugin.sln >/dev/null 2>&1; then
+            echo "Not an unrenamed template: nothing to check."
+            exit 0
+          fi
+          dotnet run tools/rename.cs -- --prefix Contoso.Sample --id contoso-sample --name "Contoso Sample"
+          dotnet build Plugin/Contoso.Sample.Plugin.sln -c Release -p:ContinuousIntegrationBuild=true
+          dotnet format Plugin/Contoso.Sample.Plugin.sln --verify-no-changes
+
+  # New dependencies in a pull request: no known vulnerability of moderate or higher severity, and a permissive licence
+  # (this template is MIT). After you rename the template, adjust allow-licenses to what your plugin may depend on.
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, Zlib, MS-PL, BSL-1.0, Unlicense, CC0-1.0, OFL-1.1
+          comment-summary-in-pr: never

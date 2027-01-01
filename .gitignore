@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+
+# The installable package - written by every build of the Pack project
+/Plugin/Pack/
+
+# JetBrains Rider / IntelliJ
+.idea/
+
+# macOS
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes

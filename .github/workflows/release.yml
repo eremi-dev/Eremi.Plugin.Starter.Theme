@@ -1,0 +1,154 @@
+# Builds the installable package of this plugin and attaches it to a GitHub release of this repository.
+#
+#   Start: by hand only - Actions > release > Run workflow, with the tag name (e.g. v1.0.0). Pushing a tag starts nothing.
+#   1. guard   - checks the tag name
+#   2. ci      - the same checks as every pull request (ci.yml: build, tests, format on Linux and Windows)
+#   3. build   - puts the tag on the commit it builds (only inside the job: the release job creates it on GitHub; a tag that
+#                already sits on another commit stops the run), restores (everything from nuget.org: no feed, no secret)
+#                and builds Release with the tag's version. The Pack project writes that version into the package's
+#                plugin.json (Plugin/Pack/<plugin>.zip) - the same step as a local package (Plugin/Directory.Build.props,
+#                EremiPluginVersionMode): manual = the tag wins, with a warning when plugin.json says another version;
+#                git = the tags give exactly this version, anything else stops the build. Then it checks the package
+#                (plugin.json, GUI/ with Theme/theme.json)
+#   4. release - creates the GitHub release for the tag, with GitHub's generated notes and <plugin>-<version>.zip attached; the only
+#                job that may write to the repository
+#
+# The zip is what you install in Eremi. When you rename the template, rename SOLUTION below as well.
+name: release
+
+on:
+  # By hand only (Actions > Run workflow): a release is a decision, not a side effect of pushing a tag.
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag, e.g. v1.0.0 (created on the selected branch if it does not exist yet)'
+        required: true
+        type: string
+      release_name:
+        description: 'Release title (optional, default: the tag)'
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  SOLUTION: Plugin/Eremi.StarterTheme.Plugin.sln
+  # Inputs reach the scripts only as environment variables, never pasted into the script text.
+  TAG: ${{ inputs.tag_name }}
+  TITLE: ${{ inputs.release_name }}
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::'$TAG' is not v<version>, e.g. v1.0.0 or v1.1.0-beta.1"; exit 1; }
+
+  ci:
+    needs: guard
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  build:
+    needs: ci
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0       # all commits and tags: version mode git counts the commits since the newest tag
+
+      # The release job creates the tag on GitHub, on this commit. Here it exists only in the job, so the build sees the
+      # commit as tagged - version mode git then gives exactly the tag's version.
+      - name: Put the tag on the commit
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            [[ "$(git rev-parse "$TAG^{commit}")" == "$(git rev-parse HEAD)" ]] || { echo "::error::$TAG already exists on another commit - start the workflow from that tag (Use workflow from > Tags) or choose a new tag"; exit 1; }
+          else
+            git tag "$TAG"
+          fi
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore "$SOLUTION"
+
+      # The release version is the tag (Eremi offers an update when it is higher than the installed one). The Pack project
+      # writes it into the package's plugin.json (Plugin/Pack/<plugin>/), the same way as a local package.
+      - name: Build
+        run: dotnet build "$SOLUTION" -c Release --no-restore -p:ContinuousIntegrationBuild=true "-p:EremiPluginReleaseVersion=${TAG#v}"
+
+      # Theme: the theme must travel as a real file. If GUI/Theme/theme.json is missing, Theme/** was switched from Content
+      # to AvaloniaResource - as an embedded resource the theme never loads.
+      - name: Check the package
+        env:
+          REQUIRED: plugin.json GUI/Theme/theme.json
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, sys, zipfile
+          zips = sorted(pathlib.Path("Plugin/Pack").glob("*.zip"))
+          if len(zips) != 1:
+              sys.exit(f"::error::expected one package in Plugin/Pack/, found {len(zips)}")
+          package = zips[0]
+          version = os.environ["TAG"][1:]
+          with zipfile.ZipFile(package) as archive:
+              names = archive.namelist()
+              for required in os.environ["REQUIRED"].split():
+                  if not any(n == required or n.startswith(required + "/") for n in names):
+                      sys.exit(f"::error::{required} is missing from the package")
+              if json.loads(archive.read("plugin.json")).get("version") != version:
+                  sys.exit("::error::the version in the package does not match the tag")
+          # The asset is named with its version (<plugin>-<version>.zip), like the local package from -t:PackagePlugin.
+          named = package.with_name(f"{package.stem}-{version}.zip")
+          package.rename(named)
+          print(f"{named}: version {version}, {len(names)} entries")
+          PY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: Plugin/Pack/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write          # the release and its tag - this job only
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: out
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          flags=(--generate-notes --title "${TITLE:-$TAG}")
+          [[ "$TAG" == *-* ]] && flags+=(--prerelease)
+          gh release create "$TAG" out/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "${flags[@]}"

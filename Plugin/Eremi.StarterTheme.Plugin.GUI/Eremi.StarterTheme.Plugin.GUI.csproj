@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!--
+      ⚠️ Content + CopyToOutputDirectory, NOT AvaloniaResource.
+
+      A theme is read as a FILE, not as an embedded resource: the loader resolves glyph paths against
+      a directory, and that directory is also the boundary — a theme may only point at files inside
+      it. An embedded resource has no directory, and so neither an anchor nor a limit.
+
+      What makes this work is the packaging step: it copies the WHOLE output folder recursively. The
+      file therefore travels as a real file and sits next to the DLL after installation.
+    -->
+    <Content Include="Theme\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Eremi.Plugin.GUI.Pack" Version="[$(EremiPacksVersion)]" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <EnableDefaultNoneItems>false</EnableDefaultNoneItems>
+    <PluginTargetFramework>net10.0</PluginTargetFramework>
+    <PluginReleaseRoot>$(MSBuildThisFileDirectory)..\Pack</PluginReleaseRoot>
+    <PluginReleasePackageName>$(EremiPluginName)</PluginReleasePackageName>
+    <PluginReleasePackageRoot>$(PluginReleaseRoot)\$(PluginReleasePackageName)</PluginReleasePackageRoot>
+    <PluginReleaseZipPath>$(PluginReleaseRoot)\$(PluginReleasePackageName).zip</PluginReleaseZipPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eremi.StarterTheme.Plugin.GUI\Eremi.StarterTheme.Plugin.GUI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="ReleaseProjectMarker.cs" />
+  </ItemGroup>
+
+  <!--
+    No API half: a theme has no server logic. The package is GUI/ plus plugin.json.
+  -->
+  <Target Name="CreatePluginReleasePackage" AfterTargets="Build">
+    <ItemGroup>
+      <PluginGuiOutput Include="$(MSBuildThisFileDirectory)..\Eremi.StarterTheme.Plugin.GUI\bin\$(Configuration)\$(PluginTargetFramework)\**\*"
+                       Exclude="$(MSBuildThisFileDirectory)..\Eremi.StarterTheme.Plugin.GUI\bin\$(Configuration)\$(PluginTargetFramework)\Eremi.Plugin.*" />
+      <PluginStoreOutput Include="$(MSBuildThisFileDirectory)store\**\*"
+                         Condition="Exists('$(MSBuildThisFileDirectory)store')" />
+    </ItemGroup>
+
+    <RemoveDir Directories="$(PluginReleasePackageRoot)" Condition="Exists('$(PluginReleasePackageRoot)')" />
+    <Delete Files="$(PluginReleaseZipPath)" Condition="Exists('$(PluginReleaseZipPath)')" />
+
+    <MakeDir Directories="$(PluginReleasePackageRoot)\GUI" />
+
+    <Copy SourceFiles="@(PluginGuiOutput)"
+          DestinationFiles="@(PluginGuiOutput->'$(PluginReleasePackageRoot)\GUI\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(PluginStoreOutput)"
+          DestinationFiles="@(PluginStoreOutput->'$(PluginReleasePackageRoot)\store\%(RecursiveDir)%(Filename)%(Extension)')"
+          Condition="'@(PluginStoreOutput)' != ''" />
+
+    <!-- minHostSurface: what this plugin needs from the host, stamped here so nobody types it. It is the pack surface level of the
+         pack the project built against. It changes only when the pack surface changes, so a plugin update does not need a new Eremi. -->
+    <MSBuild Projects="$(MSBuildThisFileDirectory)..\Eremi.StarterTheme.Plugin.GUI\Eremi.StarterTheme.Plugin.GUI.csproj"
+             Targets="EremiPluginMinHostSurface"
+             SkipNonexistentTargets="true">
+      <Output TaskParameter="TargetOutputs" PropertyName="_EremiMinHostSurface" />
+    </MSBuild>
+
+    <!-- Plugin manifest at the package root (sibling of GUI) — the single identity source — with minHostSurface and the
+         version (EremiPluginVersionMode in Plugin/Directory.Build.props, PluginPackage.targets) written in. The source
+         plugin.json stays as it is. -->
+    <EremiWritePluginManifest Source="$(MSBuildThisFileDirectory)plugin.json"
+                              Destination="$(PluginReleasePackageRoot)\plugin.json"
+                              Mode="$(EremiPluginVersionMode)"
+                              ReleaseVersion="$(EremiPluginReleaseVersion)"
+                              MinHostSurface="$(_EremiMinHostSurface)"
+                              RepositoryDirectory="$(MSBuildThisFileDirectory)">
+      <Output TaskParameter="Version" PropertyName="EremiPluginVersion" />
+    </EremiWritePluginManifest>
+
+    <ZipDirectory SourceDirectory="$(PluginReleasePackageRoot)"
+                  DestinationFile="$(PluginReleaseZipPath)"
+                  Overwrite="true" />
+  </Target>
+
+  <!-- The version (EremiPluginVersionMode) and the local package command PackagePlugin. -->
+  <Import Project="PluginPackage.targets" />
+</Project>

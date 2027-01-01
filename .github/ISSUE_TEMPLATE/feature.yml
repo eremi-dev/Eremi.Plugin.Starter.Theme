@@ -1,0 +1,20 @@
+name: Improvement to the template
+description: Suggest a better example, a missing guide or a simpler structure (discuss larger ones first)
+labels: [enhancement, triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What was hard or missing when you started your theme plugin from this template?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you change?
+  - type: checkboxes
+    id: contrib
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this myself

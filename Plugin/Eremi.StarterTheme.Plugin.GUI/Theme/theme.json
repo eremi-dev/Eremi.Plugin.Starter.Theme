@@ -1,0 +1,949 @@
+{
+  // ── THE ONLY FILE YOU HAVE TO CHANGE ───────────────────────────────────────────────────────────
+  //
+  // This is a COMPLETE theme: every key Eremi understands is listed, filled with the values of the
+  // shipped "Eremi Dark" look. Nothing here changes the appearance yet — it is a starting point you
+  // edit in place.
+  //
+  // EVERYTHING EXCEPT "id" MAY BE DELETED. A key that is absent stays as shipped, so the shortest
+  // useful theme is four lines: an id, a name, and one accent colour. Deleting is the normal way to
+  // work with this file — keep what you want to control, drop the rest.
+  //
+  // The comfortable alternative: open the Showcase in Eremi, page "Theming", set colours and
+  // measurements with sliders, and download the result. Same format, fewer decisions.
+
+  // ⚠️ The id is the theme's IDENTITY, not just a name. Give it your own before you publish: if a
+  // second theme carried the same one, a user could not keep both side by side. Prefixing it with
+  // your own name is the simplest insurance against a collision.
+  "id": "starter-theme",
+  "name": "Theme Starter",
+
+  // "dark" or "light" — the variant this file is drawn for, and the DIRECTION states move in: in a
+  // light theme hover and active go darker, in a dark theme lighter. A second file with the same
+  // "id" and the other mode makes the other variant; Eremi's light/dark switch then picks the file.
+  // With only this file the app shows this variant while the theme is active.
+  "mode": "dark",
+
+  // ── NEUTRALS ───────────────────────────────────────────────────────────────────────────────────
+  // Two colours. Every background, text level, fill and border is DERIVED from them. Change nothing
+  // but these two and you already have a complete, coherent theme.
+  //
+  // ⚠️ But see "overrides" below: while a key is listed there, it wins and this derivation does not
+  // reach it. To get the two-colour shortcut back, delete the overrides you do not care about.
+  "neutrals": {
+    "surface": "#101317",
+    "foreground": "#EEF1F4"
+  },
+
+  // ── ROLES ──────────────────────────────────────────────────────────────────────────────────────
+  // ONE colour per role. Eremi computes its seven states (hover, active, disabled, translucent
+  // tints …) from that single value — you never write the states yourself.
+  //
+  //   primary      the main action, the current selection, focus
+  //   secondary    a parallel action
+  //   tertiary     neutral tool actions
+  //   success      done, valid
+  //   warning      pending, non-destructive
+  //   danger       irreversible, errors
+  //   information  neutral notices
+  "roles": {
+    "primary": "#5FA3E0",
+    "secondary": "#2F9E8F",
+    "tertiary": "#6B727A",
+    "success": "#6CC070",
+    "warning": "#E0A93B",
+    "danger": "#E5566B",
+    "information": "#5AA0E6"
+  },
+
+  // ── OVERRIDES ──────────────────────────────────────────────────────────────────────────────────
+  // Individual colour keys, taken OUT of the derivation. Two reasons to use them: the calculation
+  // does not hit what you had in mind, or the key is one it never serves at all (input fields,
+  // selection, special surfaces).
+  //
+  // ⚠️ AN OVERRIDE BEATS "neutrals". Every key is listed here, so editing "surface" above will look
+  // like it does nothing — the override still wins. DELETE the lines you do not want to control by
+  // hand; each deleted line hands that key back to the calculation.
+  //
+  // Colours are #RRGGBB or #AARRGGBB. The translucent ones below are deliberate: fills and borders
+  // are ink laid over whatever is beneath them, so they keep working on every surface.
+  "overrides": {
+    // Grounds — elevation goes lighter. 0 is the base, 4 the topmost layer.
+    "EremiSurface0": "#101317",
+    "EremiSurface1": "#14181D",
+    "EremiSurface2": "#191D22",
+    "EremiSurface3": "#21262C",
+    "EremiSurface4": "#2B3138",
+    "EremiSurfaceDisabled": "#1F242A",
+
+    // Text — one colour at four opacities. 0 headings, 1 body, 2 descriptions, 3 placeholders only.
+    "EremiText": "#EEF1F4",
+    "EremiTextSecondary": "#CCEEF1F4",
+    "EremiTextMuted": "#99EEF1F4",
+    "EremiTextSubtle": "#59EEF1F4",
+    "EremiTextDisabled": "#59EEF1F4",
+
+    // Fills — translucent overlays: rest, hover, pressed, switch track.
+    "EremiFill0": "#1FFFFFFF",
+    "EremiFill1": "#29FFFFFF",
+    "EremiFill2": "#33FFFFFF",
+    "EremiFill3": "#3DFFFFFF",
+    "EremiFillDisabled": "#0AC9CED3",
+
+    // Borders — hairlines, for separation only.
+    "EremiBorder": "#14FFFFFF",
+    "EremiBorderSubtle": "#0BFFFFFF",
+    "EremiBorderDisabled": "#1F242A",
+
+    // Input fields.
+    "EremiInputBackground": "#21262C",
+    "EremiInputBorder": "#272A2F",
+    "EremiInputBorderFocus": "#5FA3E0",
+
+    // Selection.
+    "EremiSelectionTint": "#1F5FA3E0",
+    "EremiSelectionTintHover": "#2E5FA3E0",
+    "EremiSelectionText": "#DEE7F2",
+    "EremiSelectionBorder": "#59EEF1F4",
+
+    // Special surfaces. OnPrimary is the text ON the primary colour — check its contrast if you
+    // change "roles.primary".
+    "EremiOnPrimary": "#16191D",
+    "EremiOverlay": "#99101317",
+    "EremiSurfaceNav": "#14181D",
+    // The workspace rail: one step deeper than the title bar.
+    "EremiSurfaceRail": "#0D1013",
+    "EremiTextLink": "#5FA3E0",
+    "EremiFavorite": "#F5C042",
+    // Legendary violet: the "new features" of a release, like legendary items in games.
+    "EremiLegendary": "#B392F0",
+    "EremiLegendaryTint": "#24B392F0",
+    "EremiLegendaryBorder": "#73B392F0",
+    "EremiWhite": "#FFFFFF"
+  },
+
+  // ── METRICS ────────────────────────────────────────────────────────────────────────────────────
+  // Measurements. The allowed keys are FIXED — a typo is reported when the theme loads instead of
+  // silently resolving to nothing. This list is all of them.
+  //
+  // Values: a number for heights and font sizes; one or four numbers for a radius; one, two or four
+  // for padding (left,top,right,bottom).
+  //
+  // These are the shipped sizes. They are also what the global size scale multiplies: a user on
+  // "Big" gets your values × 1.30, on "Tiny" × 0.85. So set the size you mean at Medium — the scale
+  // takes care of the rest.
+  "metrics": {
+    // Corner radii. Controls 5 · cards 10 · large surfaces 12.
+    "EremiRadiusSmall": "5",
+    "EremiSelectionBoxRadius": "3",
+    // Separate from RadiusSmall on purpose: both are 5 today, and that is exactly why they need two
+    // names — the "Raster" style preset wants 4 on controls without dragging cards (10) along.
+    "EremiRadiusControl": "5",
+    "EremiRadiusMedium": "10",
+    "EremiRadiusLarge": "14",
+    "EremiRadiusSurface": "12",
+    // The tool bar: its corner radius and the height of the separator between groups.
+    "EremiToolBarRadius": "10",
+    "EremiToolBarSeparatorHeight": "17",
+    // Menus and drop-downs: the popup's corner radius, and each entry's radius, height and symbol column.
+    "EremiPopupRadius": "5",
+    "EremiMenuItemRadius": "5",
+    "EremiMenuItemHeight": "26",
+    "EremiMenuSymbolWidth": "18",
+    // The header row of an Expander (the whole row is the toggle); the compact one is for inspectors and side panels.
+    "EremiExpanderHeaderHeight": "36",
+    "EremiExpanderCompactHeaderHeight": "30",
+    // The minimum height of a Carousel's stage (the card the slides sit on).
+    "EremiCarouselStageMinHeight": "110",
+    // A SplitView's pane: its open width, and the width of the closed rail.
+    "EremiSplitViewOpenPaneLength": "280",
+    "EremiSplitViewCompactPaneLength": "40",
+    // The workspace shell: rail and sidebar widths, the sidebar header, the title, status and task bars.
+    "EremiShellRailWidth": "56",
+    "EremiShellRailExpandedWidth": "200",
+    "EremiShellSidebarWidth": "224",
+    "EremiShellSidebarHeaderHeight": "52",
+    "EremiShellTitleBarHeight": "32",
+    "EremiShellStatusBarHeight": "22",
+    "EremiShellTaskbarHeight": "52",
+    // A desktop symbol grid (cell, symbol size and corner radius).
+    "EremiDesktopCellWidth": "104",
+    "EremiDesktopCellHeight": "112",
+    "EremiDesktopSymbolSize": "56",
+    "EremiDesktopSymbolRadius": "14",
+    // Room between the main column of a desktop and the widgets beside it.
+    "EremiDesktopColumnSpacing": "40",
+    // The loading strip of a pull-to-refresh list: its depth, and the size of the turning arrow in it.
+    "EremiRefreshIndicatorExtent": "40",
+    "EremiRefreshIndicatorGlyphSize": "16",
+    // The header bar of a page (ContentPage and its siblings): its height, and its left/right padding.
+    "EremiPageBarHeight": "40",
+    "EremiTitleBarHeight": "35",
+    // Inside the window title bar: button height, symbol size, text size and chip height. They are fitted
+    // to the bar height (a narrow bar gets smaller buttons); set them only to deviate on purpose.
+    "EremiTitleBarButtonHeight": "28",
+    "EremiTitleBarGlyphSize": "14",
+    "EremiTitleBarFontSize": "13",
+    "EremiTitleBarChipHeight": "22",
+    // The window buttons (minimize, maximize, close): width, height (0 = as high as the bar), symbol
+    // size, corner radius, margin and border. Width 12, height 12, radius 6 and margin "4,0" turn them
+    // into small round lights.
+    "EremiCaptionButtonWidth": "46",
+    "EremiCaptionButtonHeight": "0",
+    "EremiCaptionGlyphSize": "13",
+    "EremiCaptionButtonRadius": "0",
+    "EremiCaptionButtonMargin": "0",
+    "EremiCaptionButtonBorderThickness": "0",
+    // Their order (leave a word out to hide that button) and the side of the bar they sit on: right or left.
+    "EremiCaptionButtonOrder": "minimize maximize close",
+    "EremiCaptionButtonPlacement": "right",
+    // Window corners on Windows 11: "system", "round", "small" or "square". Other systems ignore it.
+    "EremiWindowCorners": "system",
+    // Icon look: "standard", or "pixel" for pixel art: icons with a pixel variant use it, all others are pixelated.
+    "EremiGlyphLook": "standard",
+    "EremiPageBarPadding": "12,0,12,0",
+    // The square button in a page header (the drawer's menu button), and how far a page's drawer opens.
+    "EremiPageBarButtonSize": "36",
+    "EremiDrawerLength": "260",
+    // A progress bar's track: its thickness, and its corner radius (half of it, a pill).
+    "EremiProgressThickness": "4",
+    "EremiProgressRadius": "2",
+    "EremiProgressCenterThickness": "18",
+    "EremiNotificationCloseSize": "24",
+    "EremiNotificationLineHeight": "18",
+    "EremiBottomSheetMaxWidth": "640",
+    "EremiBottomSheetMargin": "0,48,0,0",
+    "EremiBottomSheetRadius": "14,14,0,0",
+    "EremiBottomSheetHandleWidth": "36",
+    "EremiBottomSheetHandleHeight": "4",
+    "EremiBottomSheetHandleRadius": "2",
+    "EremiBottomSheetHandleAreaHeight": "22",
+    "EremiBottomSheetDialogInset": "16,6",
+    "EremiTooltipLineHeight": "17",
+    "EremiPreloaderSpinnerSize": "16",
+    // A StageProgress dot (field glyph + 8), its radius (half of it) and the number in it.
+    "EremiStageDotSize": "20",
+    "EremiStageDotRadius": "10",
+    "EremiStageNumberFontSize": "11",
+    // Tabs: the underline tab height, the pill radius and padding, the segment height, the gap between underline tabs,
+    // the close button and its glyph.
+    "EremiTabHeight": "32",
+    "EremiTabPillRadius": "14",
+    "EremiTabSegmentHeight": "24",
+    "EremiTabPillPadding": "12,0",
+    "EremiTabCloseSize": "18",
+    "EremiTabCloseGlyphSize": "10",
+    "EremiTabFocusRadius": "3,3,0,0",
+    // Vertical tabs (TabControl left/right): rounded towards the content only.
+    "EremiTabSideRadius": "0,5,5,0",
+    "EremiTabSideRadiusRight": "5,0,0,5",
+    // A row of the Sidebar control: the button height + 2.
+    "EremiSidebarRowHeight": "30",
+    // The Calendar: a day column (button height + 2) and the weekday row (0.8 x button height, rounded).
+    "EremiCalendarCellWidth": "30",
+    "EremiCalendarDayTitleHeight": "22",
+    // The date pickers: a row of the rolling lists (button height + 4), five rows high, the least width of the field and the
+    // width of the drop-down.
+    "EremiPickerItemHeight": "32",
+    "EremiPickerListHeight": "160",
+    "EremiPickerWidth": "180",
+    "EremiPickerFlyoutWidth": "260",
+    // The time surface (TimePicker drop-down): the width of a minute cell (button height + 16).
+    "EremiTimeMinuteWidth": "44",
+    // The time surface next to the calendar (DateTimePicker drop-down): the height of "Accept" (min(button height, 26)).
+    "EremiTimeAcceptHeight": "26",
+    // The ColorPicker: the colour tile in the field (button height - 10), the before/now tiles of the surface (button
+    // height - 6) and the least width of the standard and the hex field.
+    "EremiColorPickerSwatchSize": "18",
+    "EremiColorPickerCompareSize": "22",
+    "EremiColorPickerWidth": "180",
+    "EremiColorPickerHexWidth": "124",
+    // A tree row: indent per level, the chevron column (field glyph + 8), the chevron (field glyph - 2) and the row padding.
+    "EremiTreeIndent": "16",
+    "EremiTreeExpanderWidth": "20",
+    "EremiTreeGlyphSize": "10",
+    "EremiTreeItemPadding": "4,0,8,0",
+    "EremiListBoxItemPadding": "16,0,8,0",
+    // A row of an ItemsControl with eremi:ListItems.Rows: 16 left like a list row, 4 right.
+    "EremiItemsControlRowPadding": "16,0,4,0",
+    // Header and cell of a table (TableView): 8 left and right.
+    "EremiTableCellPadding": "8,0,8,0",
+    "EremiProgressCenterFontSize": "11",
+    "EremiProgressRingSize": "32",
+    "EremiProgressRingStroke": "3",
+    "EremiProgressRingFontSize": "8",
+    // A row of a pick list (ComboBox): the button's horizontal padding left, 2 less right.
+    "EremiListItemPadding": "10,0,8,0",
+    // Input fields: the square hit area of a symbol in the field, and a multi-line field's minimum and line height.
+    "EremiInputAffordanceSize": "20",
+    "EremiInputAreaMinHeight": "67",
+    "EremiInputAreaLineHeight": "18.2",
+
+    // General control heights and text.
+    "EremiHeightControlSmall": "24",
+    "EremiHeightControlDefault": "28",
+    "EremiFontSizeSmall": "12",
+    "EremiFontSizeRegular": "13",
+    // The two title steps. Like every other font size they follow the size axis, but as an
+    // enumerated ramp rather than a factor: a factor turned 13px into 17px at "Big". What you
+    // set here is the Medium anchor; the ramp shifts with it.
+    "EremiFontSizeCardTitle": "14",
+    "EremiFontSizePageTitle": "26",
+
+    // Icon sizes.
+    // The selection box and its dot. They used to be literals in the template - the only
+    // measurements of a control that did NOT follow the size axis: the tick inside shrank,
+    // the label beside it shrank, only the box stayed.
+    "EremiSelectionBoxSize": "14",
+    // The toggle switch: track, knob, the knob's travel and both radii. Travel (width - 4 - knob)
+    // and the radii (half the height) are normally derived; set them only to deviate on purpose.
+    "EremiToggleSwitchWidth": "28",
+    "EremiToggleSwitchHeight": "16",
+    "EremiToggleSwitchKnobSize": "12",
+    "EremiToggleSwitchTravel": "12",
+    "EremiToggleSwitchRadius": "8",
+    "EremiToggleSwitchKnobRadius": "6",
+    // Radio ring: rounding (half the box) and ring thickness (0.3 × box) — both derived normally.
+    "EremiSelectionRadioRadius": "7",
+    "EremiSelectionRingThickness": "4",
+    "EremiIconSize2XSmall": "8",
+    "EremiIconSizeXSmall": "10",
+    "EremiIconSizeSmall": "12",
+    "EremiIconSizeMedium": "14",
+    "EremiIconSize": "16",
+    "EremiIconSizeLarge": "20",
+
+    // These two do NOT follow the size factor — they step through an enumerated ramp
+    // (12·12·14·16·16 and 10·10·12·14·16). At small integer sizes every step is designed rather than
+    // computed, and the ramp runs out at the top because a bigger glyph next to 13px text just looks
+    // clumsy. Setting a value here shifts the whole ramp in the same proportion.
+    "EremiGlyphSizeControl": "14",
+    "EremiGlyphSizeField": "12",
+    "EremiLinkGlyphSize": "16",
+    "EremiLinkExternalSize": "12",
+
+    // Button.
+    "EremiButtonHeight": "28",
+    "EremiButtonFontSize": "13",
+    "EremiButtonPadding": "10,0",
+    "EremiButtonPaddingX": "10",
+    "EremiButtonBorderThickness": "1",
+    // Gap between a glyph and the label inside a button. Also a ramp: 4·4·6·6·8.
+    "EremiButtonGap": "6",
+    // Derived from EremiButtonGap - the gap as a margin on one side, because XAML cannot
+    // build a Thickness from a number. Setting them here overrides that derivation.
+    "EremiButtonGapEnd": "0,0,6,0",
+    "EremiButtonGapStart": "6,0,0,0",
+
+    // Input fields.
+    "EremiInputHeight": "28",
+    "EremiInputFontSize": "13",
+    "EremiInputPadding": "8,0,4,0",
+    "EremiInputPaddingArea": "8,5,4,5",
+    "EremiInputInnerLeftPadding": "0,0,8,0",
+    "EremiInputInnerRightPadding": "4,0,4,0",
+    "EremiInputAffordancePadding": "0",
+    "EremiInputBorderThickness": "1",
+
+    // Chip.
+    "EremiChipHeight": "22",
+    "EremiChipFontSize": "12",
+    "EremiChipIconSize": "10",
+    "EremiInfoButtonSize": "11",
+    "EremiChipCloseSize": "18",
+    "EremiChipSpacing": "4",
+    "EremiChipPadding": "8,0",
+    "EremiChipRadius": "11",
+    "EremiChipBorderThickness": "1",
+
+    // Colour swatches (ColorSwatchRow).
+    "EremiSwatchRowSize": "26",
+    "EremiSwatchRowSpacing": "8",
+    "EremiSwatchRowRingThickness": "2",
+    "EremiSwatchRowRingGap": "2",
+    "EremiSwatchRowRadius": "13",
+
+    // Spinner and split button.
+    "EremiSpinnerButtonHeight": "13",
+    "EremiSpinnerGlyphSize": "10",
+    "EremiSpinnerSplitButtonWidth": "20",
+    "EremiSpinnerSplitButtonHeight": "20",
+
+    // Slider.
+    "EremiSliderThumbSize": "14",
+    "EremiSliderTrackThickness": "4",
+    "EremiSliderTrackRadius": "2",
+    "EremiSliderTickedHeight": "28",
+    "EremiSliderThumbRadius": "7",
+    "EremiSliderInsetHorizontal": "7,0",
+    "EremiSliderInsetVertical": "0,7",
+    "EremiSplitButtonRadiusLeft": "5,0,0,5",
+    "EremiSplitButtonRadiusRight": "0,5,5,0",
+    "EremiSplitButtonArrowWidth": "24",
+
+    // Spacing that several controls share. A one-off margin stays a literal in the template — these
+    // are the shapes that repeat.
+    "EremiGapLeft": "8,0,0,0",
+    "EremiGapRight": "0,0,8,0",
+    "EremiInsetHorizontal": "12,0",
+    "EremiInsetSmall": "8",
+    "EremiAreaInset": "6",
+    "EremiComboFooterMargin": "-6,4,-6,-6",
+    "EremiPopupOffset": "0,4,0,0",
+
+    // Other.
+    // ── Every measure is settable. The
+    // size scale does not stretch them; a denser look comes from choosing them here.
+
+    // More spacing: the ramp for gaps between children (Spacing) and the directional gaps.
+    "EremiSpacingHairline": "1",
+    "EremiSpacing2XSmall": "2",
+    "EremiSpacingXSmall": "4",
+    "EremiSpacingSmall": "6",
+    "EremiSpacingMedium": "8",
+    "EremiSpacingLarge": "12",
+    "EremiGapLeftXSmall": "4,0,0,0",
+    "EremiGapLeftSmall": "6,0,0,0",
+    "EremiGapLeftLarge": "10,0,0,0",
+    "EremiGapRightSmall": "0,0,6,0",
+    "EremiGapTop": "0,8,0,0",
+    "EremiGapBottom": "0,0,0,8",
+    "EremiGapBottomSmall": "0,0,0,6",
+    "EremiGapBottomXSmall": "0,0,0,4",
+    "EremiGapLeftMedium": "8,0,0,0",
+    "EremiGapRightMedium": "0,0,8,0",
+
+    // Lines: hairline separators, border thicknesses, tab indicator.
+    "EremiSeparatorThickness": "1",
+    "EremiTabIndicatorThickness": "2",
+    "EremiMenuSeparatorMargin": "6,4",
+    "EremiBorderThickness": "1",
+    "EremiBorderTopThickness": "0,1,0,0",
+    "EremiBorderBottomThickness": "0,0,0,1",
+    "EremiBorderRightThickness": "0,0,1,0",
+    "EremiBorderLeftThickness": "1,0,0,0",
+
+    // Input fields: gap between field parts, segment margins, message line.
+    "EremiFieldPartGap": "2,0,0,0",
+    "EremiFieldSegmentMargin": "2",
+    "EremiFieldMessageMargin": "0,4,0,0",
+    "EremiSegmentPadding": "2",
+
+    // Popups: inner padding and the room around them for the shadow.
+    "EremiPopupPadding": "6",
+    "EremiPopupShadowMargin": "4",
+    "EremiPopupPaddingLarge": "8",
+
+    // Status dot (chip, tab).
+    "EremiStatusDotSize": "6",
+    "EremiStatusDotRadius": "3",
+
+    // Notifications and the validation summary.
+    "EremiMessageIconSize": "16",
+    "EremiMessageIconMargin": "0,1,10,0",
+    "EremiNotificationPadding": "14,12,10,12",
+    "EremiNotificationLineGap": "0,2,0,0",
+    "EremiNotificationActionGap": "0,6,0,0",
+    "EremiNotificationHostMargin": "16",
+
+    // Card.
+    "EremiCardHeaderSpacing": "3",
+
+    // Typography: heading ramp, font weight of emphasis, the UI font family and the fixed text steps of single controls.
+    "EremiCardTitleFontSize": "14",
+    "EremiCardSubtitleFontSize": "12",
+    "EremiTimeViewColonFontSize": "22",
+    "EremiTimeViewHeadFontSize": "24",
+    "EremiTimeViewCaptionFontSize": "11",
+    "EremiFontSizeHeading1": "26",
+    "EremiFontSizeHeading2": "22",
+    "EremiFontSizeHeading3": "20",
+    "EremiFontSizeHeading4": "18",
+    "EremiFontSizeHeading5": "16",
+    "EremiFontSizeHeading6": "14",
+    "EremiTabBarCaptionFontSize": "11",
+    "EremiFontWeightEmphasis": "SemiBold",
+    "EremiUiFontFamily": "Segoe UI, Helvetica Neue, Arial",
+
+    // Color picker.
+    "EremiColorPickerThumbRadius": "7",
+    "EremiColorPickerSwatchRingRadius": "7",
+    "EremiColorPickerSpectrumSize": "160",
+    "EremiColorPickerViewHeight": "180",
+    "EremiColorPickerCheckerboardInset": "1",
+
+    // Menus and the combo box.
+    "EremiComboSearchMinWidth": "40",
+    "EremiComboSearchHeight": "20",
+    "EremiComboItemContentMargin": "0,4",
+    "EremiComboHeaderPadding": "10,6",
+    "EremiComboLimitMargin": "10,4,10,6",
+    "EremiMenuTextIndent": "22,0,0,0",
+    "EremiMenuGlyphMargin": "9,0,3,0",
+    "EremiMenuItemPadding": "4,0,6,0",
+
+    // Lists and tables.
+    "EremiSortGlyphSize": "8",
+    "EremiSearchGlyphSize": "13",
+    "EremiDataGridCornerHeaderWidth": "8",
+    "EremiTableFilterWidth": "240",
+    "EremiTableResizeGripWidth": "7",
+    "EremiTableFooterMargin": "2,6,2,0",
+    "EremiListBoxCheckGap": "0,0,12,0",
+
+    // Expander.
+    "EremiExpanderContentMargin": "0,4,0,12",
+
+    // Carousel.
+    "EremiCarouselStagePadding": "20,0",
+    "EremiCarouselButtonRowMargin": "16,0,16,16",
+    "EremiCarouselPagerMargin": "0,8,0,12",
+
+    // Pages.
+    "EremiNavBarShadowHeight": "6",
+
+    // File chooser.
+    "EremiFileChooserHeaderPadding": "12,8",
+    "EremiFileChooserFooterPadding": "12,10",
+    "EremiFileChooserListPadding": "4,4,4,3",
+    "EremiFileChooserListMinHeight": "112",
+    "EremiFileChooserListMaxHeight": "320",
+    "EremiFileChooserGlyphSize": "14",
+    "EremiDialogButtonMinWidth": "100",
+
+    // Pips pager.
+    "EremiPipsDotSize": "6",
+    "EremiPipsDotRadius": "3",
+
+    // Loading indicator.
+    "EremiPreloaderSpacing": "20",
+    "EremiPreloaderMarkSize": "40",
+    "EremiPreloaderTrackWidth": "120",
+    "EremiPreloaderBarWidth": "42",
+    "EremiPreloaderTrackThickness": "3",
+    "EremiPreloaderTrackRadius": "1.5",
+
+    // Progress bar.
+    "EremiProgressValueWidth": "40",
+
+    // Scroll bar.
+    "EremiScrollBarMargin": "1",
+    "EremiScrollBarThickness": "3",
+    "EremiScrollBarRadius": "1.5",
+    "EremiScrollThumbMinLength": "24",
+
+    // Sidebar.
+    "EremiSidebarGroupFontSize": "11",
+    "EremiSidebarBarWidth": "3",
+    "EremiSidebarBarHeight": "15",
+    "EremiSidebarRailBarHeight": "16",
+    "EremiSidebarBarRadius": "2",
+    "EremiSidebarTileSize": "26",
+    "EremiSidebarTileGlyphSize": "14",
+    "EremiSidebarTileMargin": "1,0",
+    "EremiSidebarRailTileSize": "30",
+    "EremiSidebarIconColumnWidth": "28",
+    "EremiSidebarIconSize": "15",
+    "EremiSidebarAccessoryWidth": "22",
+    "EremiSidebarStarSize": "12",
+    "EremiSidebarChevronSize": "11",
+    "EremiSidebarRowPadding": "4,0",
+    "EremiSidebarSearchPadding": "6,0",
+    "EremiSidebarSearchMargin": "0,6,0,0",
+    "EremiSidebarRowsMargin": "6,6,6,0",
+    "EremiSidebarFooterLineMargin": "2,2,2,0",
+    "EremiSidebarGroupIndent": "7,0,0,0",
+    "EremiSidebarGroupMargin": "0,4,0,4",
+    "EremiSidebarShortcutPadding": "5,1",
+
+    // Slider.
+    "EremiSliderScaleMargin": "2,0,0,0",
+
+    // Stage progress.
+    "EremiStageLineThickness": "2",
+    "EremiStageLineMinLength": "12",
+    "EremiStageLineMargin": "8,0",
+    "EremiStageLineRadius": "1",
+
+    // Date and time.
+    "EremiDateTimeDividerMargin": "8,0",
+    "EremiTimeViewSpacing": "10",
+
+    // Chip.
+    "EremiChipPaddingClosable": "8,0,2,0",
+    "EremiChipPaddingSelected": "6,0,8,0",
+
+    // Other.
+    "EremiContentPadding": "7,8,10,8",
+    "EremiTouchTargetMinHeight": "28",
+    "EremiUiSidebarExpandedWidth": "280",
+
+    // Opacity of states (disabled, hover overlays).
+    "EremiDisabledOpacity": "0.5",
+    "EremiDisabledOpacityOnFill": "0.6",
+    "EremiSelectionDisabledOpacity": "0.45",
+    "EremiToggleSwitchDisabledOpacity": "0.45",
+    "EremiSplitButtonSeparatorOpacity": "0.45",
+    "EremiSchedulerItemHoverOpacity": "0.18",
+
+    // Button.
+    "EremiLinkGapEnd": "0,0,4,0",
+    "EremiLinkGapStart": "4,0,0,0",
+
+    // Check boxes, radios and switches.
+    "EremiSelectionGap": "6,0,0,0",
+    "EremiSelectionGapLabelLeft": "0,0,6,0",
+    "EremiToggleGroupIndent": "16,0,0,0",
+    "EremiToggleGroupSpacing": "8",
+    "EremiToggleSwitchGap": "6,0,0,0",
+    "EremiToggleSwitchGapLabelLeft": "0,0,6,0",
+    "EremiToggleSwitchKnobInset": "2",
+    "EremiToggleSwitchPressedGrowEnd": "0,0,-2,0",
+    "EremiToggleSwitchPressedGrowStart": "-2,0,0,0",
+
+    // Tool bar.
+    "EremiToolBarChevronGap": "4,0,0,0",
+    "EremiToolBarItemPadding": "8,0,6,0",
+    "EremiToolBarOverflowGap": "2,0,0,0",
+    "EremiToolBarPadding": "4",
+    "EremiToolBarSeparatorMargin": "4,0",
+    "EremiToolBarSpacing": "2",
+
+    // ── View ramps and the remaining measures of individual controls ──
+    "EremiMonoFontFamily": "Consolas, Cascadia Mono, Menlo, monospace",
+
+    // Typography.
+    "EremiFontSizeCaption": "11",
+    "EremiFontSizeDetail": "11.5",
+    "EremiFontSizeBody": "12.5",
+    "EremiFontSizeSubtitle": "15",
+
+    // Corner radii.
+    "EremiRadius2XSmall": "3",
+    "EremiRadiusXSmall": "4",
+    "EremiRadiusCompact": "6",
+    "EremiRadiusIconTile": "7",
+    "EremiRadiusTile": "8",
+    "EremiRadiusBadge": "9",
+
+    // Padding and gaps (Thickness).
+    "EremiPadding2XSmall": "2",
+    "EremiPaddingXSmall": "4",
+    "EremiPaddingSmall": "6",
+    "EremiPaddingLarge": "12",
+    "EremiPaddingXLarge": "16",
+    "EremiPadding2XLarge": "20",
+    "EremiGapTopXSmall": "0,4,0,0",
+    "EremiGapTopSmall": "0,6,0,0",
+    "EremiGapTopLarge": "0,10,0,0",
+    "EremiGapTopXLarge": "0,12,0,0",
+    "EremiGapRightXSmall": "0,0,4,0",
+    "EremiGapRightLarge": "0,0,10,0",
+    "EremiGapRightXLarge": "0,0,12,0",
+    "EremiGapBottomLarge": "0,0,0,10",
+    "EremiGapBottomXLarge": "0,0,0,12",
+    "EremiGapLeftXLarge": "12,0,0,0",
+
+    // Calendar.
+    "EremiCalendarPadding": "8",
+
+    // Card.
+    "EremiCardPadding": "16",
+    "EremiCardDividerMargin": "0,2",
+    // Title of cards and group boxes: "inside" above the content, or "border" on the frame's top line. The line breaks
+    // at the content's left edge; gap = free line on each side of the title (the title stands one gap further in than the
+    // content), inset = extra indent of the title (left), icon size = the icon a title can show in front of it.
+    "EremiFrameTitlePlacement": "inside",
+    "EremiFrameTitleGap": "6",
+    "EremiFrameTitleInset": "0",
+    "EremiFrameTitleIconSize": "15",
+    // How cards are built: "card" = rounded framed surface; "section" = a plain part of the page without surface and
+    // frame, its title on a thin line under it (line thickness, room under the line, spacing to the content).
+    // EremiSettingsCardForm is the form on settings pages.
+    "EremiCardForm": "card",
+    "EremiSettingsCardForm": "section",
+    "EremiCardSectionPadding": "0",
+    "EremiCardSectionLineThickness": "0,0,0,1",
+    "EremiCardSectionHeaderPadding": "0,0,0,6",
+    "EremiCardSectionSpacing": "6",
+    "EremiCardPlainSpacing": "10",
+
+    // Color picker.
+    "EremiColorPickerSliderThumbSize": "14",
+    "EremiColorPickerSliderRadius": "6",
+    "EremiColorPickerSliderThickness": "12",
+    "EremiColorPickerSelectionSize": "14",
+    "EremiColorPickerModelButtonHeight": "20",
+    "EremiColorPickerModelButtonPadding": "10,0",
+    "EremiColorPickerHexBoxPadding": "6,0",
+    "EremiColorPickerViewWidth": "218",
+    "EremiSimpleColorPickerPadding": "4,0,0,0",
+    "EremiColorPickerFlyoutPadding": "8",
+
+    // File chooser.
+    "EremiFileChooserCrumbPadding": "4,2",
+    "EremiFileChooserCrumbSeparatorSize": "8",
+    "EremiFileChooserRowPadding": "8,0",
+    "EremiFileChooserRowMargin": "0,0,0,1",
+
+    // Input fields.
+    "EremiFieldPrefixButtonMargin": "-4,0,0,0",
+    "EremiFieldPrefixButtonPadding": "4,0",
+    "EremiFieldPrefixRadius": "4",
+    "EremiFieldPrefixChevronSize": "10",
+    "EremiFieldCountryMenuMaxHeight": "320",
+    "EremiFieldBrandPadding": "6,1",
+    "EremiFieldBrandRadius": "4",
+    "EremiFieldPartGapEnd": "0,0,2,0",
+
+    // Tag label.
+
+    // Lines.
+    "EremiGridSplitterActiveThickness": "2",
+    "EremiSeparatorMargin": "2",
+
+    // Lists and tables.
+    "EremiListBoxItemMargin": "0,0,0,1",
+    "EremiListBoxPadding": "4,4,4,3",
+    "EremiDataGridRowHeaderMinWidth": "8",
+
+    // Menus, drop-downs and combo box.
+    "EremiComboChipRemoveSize": "14",
+    "EremiComboChipRemoveRadius": "7",
+    "EremiComboGroupMargin": "10,6,0,2",
+    "EremiComboTableColumnSpacing": "20",
+    "EremiComboTableHeadMargin": "0,6",
+    "EremiComboChipHeight": "20",
+    "EremiComboChipRadius": "10",
+    "EremiComboChipPadding": "8,0,3,0",
+    "EremiComboChipMorePadding": "8,0",
+    "EremiMenuSymbolGap": "0,0,6,0",
+    "EremiMenuTrailingGap": "6,0,0,0",
+    "EremiFlyoutPadding": "6",
+    "EremiComboCustomDropDownMaxHeight": "10000",
+    "EremiAutoCompleteMaxDropDownHeight": "240",
+    "EremiAutoCompleteMaxDropDownWidth": "480",
+    "EremiComboMultiPadding": "8,3,4,3",
+
+    // Notifications and tooltip.
+    "EremiNotificationWidth": "340",
+    "EremiTooltipRadius": "5",
+    "EremiTooltipPadding": "8,5",
+    "EremiTooltipMaxWidth": "328",
+
+    // Other.
+    "EremiActionListHeaderHeight": "30",
+    "EremiActionListButtonSize": "28",
+    "EremiActionListGlyphSize": "16",
+    "EremiActionListAddButtonMargin": "1,0,0,0",
+    "EremiPathIconSize": "16",
+
+    // Pages and drawer.
+    "EremiPageTabBarHeight": "52",
+    "EremiPageTabBarPadding": "4,0",
+    "EremiPageTabIconSize": "18",
+    "EremiPageTabStripMargin": "12,0",
+    "EremiPageTabSideStripPadding": "8",
+    "EremiPageTabSideBaselineMargin": "0,-8,-8,-8",
+    "EremiPageTabSideBaselineMarginRight": "-8,-8,0,-8",
+    "EremiPageBarButtonMargin": "-8,0,4,0",
+    "EremiDrawerPanePadding": "8",
+    "EremiDrawerHeaderMargin": "8,8,8,12",
+
+    // Group box and validation summary.
+    "EremiGroupBoxPadding": "12",
+    "EremiValidationSummaryRowMargin": "0,2,0,0",
+    "EremiValidationSummaryPadding": "12,10",
+
+    // Date and time picker.
+    "EremiTimeHeadPartPadding": "8,2",
+    "EremiTimeViewPadding": "10",
+    "EremiTimeAcceptPadding": "10,0",
+    "EremiPickerSpacerMargin": "0,5",
+
+    // Pips pager.
+    "EremiPipsHitPadding": "3,5",
+    "EremiPipsPillLength": "16",
+    "EremiPipsHitPaddingVertical": "5,3",
+    "EremiPipsListPullback": "-3,-5",
+    "EremiPipsListPullbackVertical": "-5,-3",
+
+    // Progress bar.
+    "EremiProgressMinLength": "80",
+    "EremiProgressLabelGapLeft": "0,0,8,0",
+    "EremiProgressLabelGapTop": "0,0,0,4",
+    "EremiProgressLabelGapBottom": "0,4,0,0",
+    "EremiProgressVerticalMinWidth": "40",
+    "EremiProgressVerticalLabelGapBottom": "0,6,0,0",
+    "EremiProgressVerticalLabelGapTop": "0,0,0,6",
+    "EremiProgressLabelGapRight": "8,0,0,0",
+
+    // Scroll bar.
+    "EremiScrollBarHitSize": "6",
+    "EremiScrollBarExpandedRadius": "2.5",
+    "EremiScrollBarExpandedThickness": "5",
+
+    // Selection controls.
+
+    // Sidebar.
+    "EremiSidebarCollapseButtonPadding": "10,0",
+    "EremiSidebarDividerMargin": "6,8",
+    "EremiSidebarLabelIndent": "5,0,0,0",
+    "EremiSidebarCompactRowsMargin": "6,6,6,0",
+
+    // Slider.
+    "EremiSliderBubblePadding": "6,2",
+    "EremiSliderValueGapLeft": "0,0,8,0",
+    "EremiSliderScaleMarginMirrored": "0,0,2,0",
+    "EremiSliderValueMinWidth": "36",
+
+    // Split view.
+    "EremiSplitViewPadding": "4",
+
+    // Stage progress.
+    "EremiStageDotBorderThickness": "2",
+    "EremiStageLabelTopPadding": "24,24,24,0",
+    "EremiStageLabelBottomPadding": "24,0,24,24",
+
+    // Tabs.
+    "EremiTabAddButtonPadding": "6,0",
+    "EremiTabStripItemPadding": "2,0",
+    "EremiTabSegmentedPadding": "2",
+    "EremiTabItemPadding": "2,0",
+    "EremiTabControlContentPadding": "0,12,0,0",
+    "EremiTabControlContentPaddingBottom": "0,0,0,12",
+    "EremiTabSideStripWidth": "130",
+    "EremiTabControlContentPaddingLeft": "12,4,0,4",
+    "EremiTabSideStripPadding": "0,0,9,0",
+    "EremiTabSideBaselineMargin": "0,0,-9,0",
+    "EremiTabControlContentPaddingRight": "0,4,12,4",
+    "EremiTabSideStripPaddingRight": "9,0,0,0",
+    "EremiTabSideBaselineMarginRight": "-9,0,0,0",
+    // Map, data grid row, dock, menu bar and status bar.
+    "EremiMapButtonSize": "24",
+    "EremiMapGlyphSize": "14",
+    "EremiMapRailWidth": "28",
+    "EremiMapChromeMargin": "6",
+    "EremiMapCardInset": "1",
+    "EremiMapCardRadius": "5",
+    "EremiMapMiniMapWidth": "144",
+    "EremiMapMiniMapHeight": "96",
+    "EremiDataGridRowHeight": "28",
+    "EremiDataGridHeaderHeight": "30",
+    "EremiDataGridFooterHeight": "34",
+    "EremiDataGridCellPadding": "5,0,5,0",
+    "EremiDataGridSelectionBarWidth": "3",
+    "EremiDataGridFooterBorderThickness": "0,1,0,0",
+    "EremiDockSideSize": "260",
+    "EremiDockSplitterSize": "7",
+    "EremiDockSplitterThickness": "1",
+    "EremiDockTabHeight": "28",
+    "EremiDockTabPadding": "8,0",
+    "EremiDockTabSpacing": "0",
+    "EremiDockTabMinTitleWidth": "48",
+    "EremiDockEdgeZone": "28",
+    "EremiDockHeaderPadding": "0,0,4,0",
+    "EremiDockEdgeStripPadding": "0",
+    "EremiDockDropPreviewOpacity": "0.55",
+    "EremiMenuBarPadding": "4,2",
+    "EremiStatusBarHeight": "24",
+    "EremiStatusBarItemPadding": "8,0",
+    "EremiStatusBarItemSpacing": "6",
+    "EremiStatusBarProgressWidth": "64",
+    // One text size and one symbol size for every status bar entry.
+    "EremiStatusBarFontSize": "12",
+    "EremiStatusBarGlyphSize": "14",
+    // Lightbox: one picture, document or recording large above the window.
+    "EremiLightboxMargin": "32",
+    "EremiLightboxRadius": "14",
+    "EremiLightboxHeaderPadding": "16,8,8,8",
+    "EremiLightboxMessagePadding": "16,8",
+    "EremiLightboxArrowMargin": "12",
+    // Settings page building blocks and the dashboard tile: paddings, columns and break widths stay the same in
+    // every size (the scale does not stretch them).
+    "EremiCardCountRadius": "9",
+    "EremiCardCountPadding": "7,1",
+    "EremiSettingRowMinHeight": "40",
+    "EremiSettingRowPadding": "0,6",
+    "EremiSettingRowLineThickness": "0,1,0,0",
+    "EremiSettingRowLabelWidth": "300",
+    "EremiSettingRowValueWidth": "460",
+    "EremiSettingRowBreakWidth": "560",
+    "EremiSettingRowNumberWidth": "120",
+    "EremiSettingRowColumnGap": "24",
+    "EremiSettingRowLabelSpacing": "2",
+    "EremiStatusStripPadding": "16,12",
+    "EremiStatusStripIconSize": "32",
+    "EremiStatusStripHeadMaxWidth": "260",
+    "EremiStatusStripBreakWidth": "560",
+    "EremiStatusFactPadding": "16,0",
+    "EremiStatusFactLineThickness": "1,0,0,0",
+    "EremiStatusFactDotSize": "6",
+    "EremiNoticePadding": "12,8",
+    "EremiEmptyStatePadding": "16,12",
+    "EremiEmptyStateRadius": "8",
+    "EremiEmptyStateIconTileSize": "44",
+    "EremiEmptyStateCenteredMaxWidth": "420",
+    "EremiCodeBlockPadding": "10,4,4,4",
+    "EremiChoiceTilePadding": "12,10",
+    "EremiChoiceTileIconSize": "28",
+    "EremiChoiceTileMarkSize": "16",
+    "EremiChoiceTileMarkDotSize": "8",
+    "EremiDashboardTilePadding": "14",
+    "EremiDashboardTileHeaderMargin": "0,0,0,10",
+    "EremiDashboardTileHeaderMinHeight": "24",
+    "EremiDashboardTileEditOpacity": "0.45",
+    "EremiDashboardTileResizeGripSize": "20",
+    "EremiDashboardTileResizeMarkSize": "9",
+    "EremiDashboardTileResizeMarkThickness": "1.25",
+    "EremiDashboardTileResizeMarkMargin": "0,0,5,5",
+    "EremiDashboardTileHintPadding": "8,4",
+    "EremiDashboardTileHintMargin": "10",
+    "EremiDataGridSettingsRowHeight": "32",
+    "EremiSidebarBadgePadding": "5,0",
+    // The on-screen keyboard: keys, spacing, type sizes, preview bubble and language list.
+    "EremiKeyboardKeyHeight": "44",
+    "EremiKeyboardNumberKeyHeight": "50",
+    "EremiKeyboardTerminalKeyHeight": "34",
+    "EremiKeyboardTerminalKeyMinWidth": "40",
+    "EremiKeyboardKeySpacing": "5",
+    "EremiKeyboardRowSpacing": "8",
+    "EremiKeyboardMaxWidth": "760",
+    "EremiKeyboardFontSize": "19",
+    "EremiKeyboardNumberFontSize": "22",
+    "EremiKeyboardFunctionFontSize": "13.5",
+    "EremiKeyboardSubmitFontSize": "14",
+    "EremiKeyboardSmallFontSize": "12.5",
+    "EremiKeyboardSuggestionFontSize": "14.5",
+    "EremiKeyboardGlyphSize": "17",
+    "EremiKeyboardHeadHeight": "38",
+    "EremiKeyboardHeadButtonWidth": "40",
+    "EremiKeyboardLineHeight": "18",
+    "EremiKeyboardPreviewHeight": "96",
+    "EremiKeyboardPreviewMinWidth": "46",
+    "EremiKeyboardPreviewFontSize": "28",
+    "EremiKeyboardAlternateWidth": "38",
+    "EremiKeyboardAlternateHeight": "46",
+    "EremiKeyboardAlternateFontSize": "21",
+    "EremiKeyboardLanguageHeight": "36",
+    "EremiKeyboardLanguageMinWidth": "180",
+    "EremiKeyboardDisabledOpacity": "0.4",
+    "EremiKeyboardKeyRadius": "7",
+    "EremiKeyboardPadding": "4,6,4,8",
+    "EremiKeyboardHeadMargin": "0,0,0,8",
+    "EremiKeyboardTerminalKeyPadding": "8,0",
+    "EremiKeyboardPreviewTextMargin": "0,12,0,0",
+    "EremiKeyboardLanguagePadding": "10,0"
+  }
+
+  // ── ICONS (not set here, because this template ships no glyphs) ────────────────────────────────
+  //
+  //   "icons": { "eye": "glyphs/eye.svg" }
+  //
+  // Paths are RELATIVE to this file and may not leave its folder — put the SVGs under Theme/glyphs/,
+  // which is already there. One entry per icon name you want to replace.
+  //
+  // ⚠️ Glyphs do NOT travel when a theme is handed on to a workspace or a tenant: only the contents
+  // of this file are sent, and these paths exist on the authoring machine only. Colours and
+  // measurements do travel.
+}

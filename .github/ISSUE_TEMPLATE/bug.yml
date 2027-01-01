@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in this template does not build, run or work as its guides describe
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This tracker is for the **template itself**. A problem in Eremi or in an Eremi plugin goes to
+        [eremi.org](https://eremi.org); a security problem is reported privately (see SECURITY.md).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Build / restore, Theme file (theme.json), Guides (AGENTS.md / agents), Workflows, Other]
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Template commit you started from
+      placeholder: "a1b2c3d"
+  - type: input
+    id: dotnet
+    attributes:
+      label: .NET SDK version (dotnet --version)
+      placeholder: "10.0.100"
+    validations:
+      required: true
+  - type: input
+    id: eremi
+    attributes:
+      label: Eremi version (if the problem shows in Eremi)
+      placeholder: "1.0.0"
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      multiple: true
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce (commands, build output)
+      render: text
+    validations:
+      required: true

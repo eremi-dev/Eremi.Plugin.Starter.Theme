@@ -1,0 +1,26 @@
+{
+  // F5: build the theme plugin, check the installed Eremi and start it with this repository's plugin loaded.
+  // Eremi then shows the development plugin picker on every workspace open; pick this plugin there and choose the theme
+  // under Settings > Appearance.
+  //
+  // "program" is the default install folder of Eremi. Installed somewhere else (for example /opt/eremi/Eremi from the
+  // Linux package)? Change "program" below AND the matching EremiAppPath in .vscode/tasks.json, so the check before the
+  // start looks at the same Eremi.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Eremi with this plugin",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build and check Eremi",
+      "windows": { "program": "${env:LOCALAPPDATA}/Programs/Eremi/Eremi.exe" },
+      "osx": { "program": "${userHome}/Applications/Eremi/Eremi.app/Contents/MacOS/Eremi" },
+      "linux": { "program": "${userHome}/.local/share/eremi/Eremi" },
+      // The only switch for development plugins: Eremi scans this folder for *.Plugin.GUI build outputs.
+      "args": ["--eremi-dev-plugins-root", "${workspaceFolder}/Plugin"],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "justMyCode": true
+    }
+  ]
+}

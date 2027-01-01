@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/eremi-dev/Eremi.Plugin.Starter.Theme/discussions
+    about: Ask and discuss here
+  - name: Security vulnerability
+    url: https://github.com/eremi-dev/Eremi.Plugin.Starter.Theme/security/advisories/new
+    about: Report privately, never as an issue
+  - name: Developer documentation
+    url: https://docs.eremi.org/#/dev/en/v1.0.0/getting-started/
+    about: Getting started, plugin package contracts, controls with examples
+  - name: Eremi itself or an Eremi plugin
+    url: https://eremi.org
+    about: Not part of this repository

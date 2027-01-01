@@ -1,0 +1,62 @@
+{
+  // "build and check Eremi" runs before every F5 (.vscode/launch.json). It builds the plugin and checks the Eremi that
+  // launch.json starts: it stops with a clear sentence and the download link when that Eremi is missing or older than
+  // the packages this plugin builds against.
+  //
+  // EremiAppPath must name the same Eremi as "program" in launch.json - change both when Eremi lives somewhere else.
+  //
+  // "package the plugin" (Terminal > Run Task) builds the installable zip in Release and copies it as
+  // <plugin>-<version>.zip into the folder you type - empty = your Downloads folder. The version follows
+  // EremiPluginVersionMode in Plugin/Directory.Build.props; the last line of the output names the file.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build and check Eremi",
+      "type": "process",
+      "command": "dotnet",
+      "windows": {
+        "args": [
+          "build", "${workspaceFolder}/Plugin/Eremi.StarterTheme.Plugin.GUI/Eremi.StarterTheme.Plugin.GUI.csproj",
+          "-t:Build;EremiPrepareDevStart",
+          "-p:EremiAppPath=${env:LOCALAPPDATA}/Programs/Eremi/Eremi.exe"
+        ]
+      },
+      "osx": {
+        "args": [
+          "build", "${workspaceFolder}/Plugin/Eremi.StarterTheme.Plugin.GUI/Eremi.StarterTheme.Plugin.GUI.csproj",
+          "-t:Build;EremiPrepareDevStart",
+          "-p:EremiAppPath=${userHome}/Applications/Eremi/Eremi.app/Contents/MacOS/Eremi"
+        ]
+      },
+      "linux": {
+        "args": [
+          "build", "${workspaceFolder}/Plugin/Eremi.StarterTheme.Plugin.GUI/Eremi.StarterTheme.Plugin.GUI.csproj",
+          "-t:Build;EremiPrepareDevStart",
+          "-p:EremiAppPath=${userHome}/.local/share/eremi/Eremi"
+        ]
+      },
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "package the plugin",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build", "${workspaceFolder}/Plugin/Eremi.StarterTheme.Plugin.Pack/Eremi.StarterTheme.Plugin.Pack.csproj",
+        "-c", "Release", "-t:PackagePlugin",
+        "-p:PluginPackageDir=${input:packageFolder}"
+      ],
+      "presentation": { "reveal": "always" },
+      "problemMatcher": "$msCompile"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "packageFolder",
+      "type": "promptString",
+      "description": "Folder for the plugin package (leave empty for your Downloads folder)",
+      "default": ""
+    }
+  ]
+}
